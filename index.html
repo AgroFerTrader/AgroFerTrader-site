@@ -1022,6 +1022,7 @@ Sexta-feira, 04 de dezembro de 2026 · fechamento do dia anterior
   </form>
 </dialog>
 
+<script src="assets/cepea-widget.js"></script>
 <!-- DADOS:START -->
 <script>window.AGROFER_DADOS={"gerado_em":"04/12/2026","dolar":{"valor":5.6065,"var":0.27,"data":"03/12/2026","hist":[5.5606,5.6143,5.6518,5.7324,5.7851,5.8102,5.8889,5.9708,5.8573,5.8825,5.7446,5.543,5.5501,5.5912,5.6065]},"selic":{"valor":13.75},"fisico":[{"id":"cafe","nome":"Café arábica","un":"sc 60 kg","preco":1709.06,"var":1.56,"data":"19/11/2026","hist":[1590.72,1598.37,1611.06,1600.77,1603.86,1611.14,1597.0,1611.3,1593.28,1619.43,1647.96,1669.0,1688.0,1682.78,1709.06],"moeda":true},{"id":"soja","nome":"Soja","un":"sc 60 kg","preco":168.69,"var":0.45,"data":"19/11/2026","hist":[158.28,158.88,159.28,158.17,158.53,158.52,158.62,159.87,160.41,162.31,164.49,166.07,167.43,167.94,168.69],"moeda":true},{"id":"milho","nome":"Milho","un":"sc 60 kg","preco":67.68,"var":0.27,"data":"19/11/2026","hist":[65.59,65.64,66.19,66.47,66.6,66.77,66.88,67.14,67.3,67.28,67.34,67.18,67.21,67.5,67.68],"moeda":true},{"id":"boi","nome":"Boi gordo","un":"arroba","preco":395.5,"var":0.03,"data":"19/11/2026","hist":[389.05,389.2,389.9,390.0,390.85,391.35,392.7,393.3,394.15,394.3,395.4,394.25,395.3,395.4,395.5],"moeda":true},{"id":"trigo","nome":"Trigo","un":"sc 60 kg","preco":94.36,"var":0.17,"data":"19/11/2026","hist":[],"moeda":true},{"id":"algodao","nome":"Algodão","un":"¢ R$/lp","preco":419.17,"var":0.62,"data":"19/11/2026","hist":[],"moeda":false},{"id":"acucar","nome":"Açúcar cristal","un":"sc 50 kg","preco":131.27,"var":0.71,"data":"19/11/2026","hist":[],"moeda":true}]};</script>
 <!-- DADOS:END -->
@@ -1038,9 +1039,13 @@ var D=window.AGROFER_DADOS||{dolar:null,selic:null,fisico:[]};
 var FIS=D.fisico||[];
 function fis(id){for(var k=0;k<FIS.length;k++){if(FIS[k].id===id)return FIS[k]}return null}
 var IND=[];
+function montarIND(){
+IND=[];
 if(D.dolar&&D.dolar.valor){IND.push({id:"usd",nome:"Dólar comercial",v:"R$ "+nf(D.dolar.valor,4),va:D.dolar.var,txt:"",f:"Fechamento de "+D.dolar.data,h:D.dolar.hist})}
 if(D.selic&&D.selic.valor){IND.push({id:"selic",nome:"Selic",v:nf(D.selic.valor,2)+"% a.a.",va:null,txt:"meta vigente",f:"Banco Central do Brasil"})}
 FIS.forEach(function(x){IND.push({id:x.id,nome:x.nome+" · "+x.un,v:(x.moeda===false?"":"R$ ")+nf(x.preco,2),va:x.var,txt:"",f:"CEPEA/Esalq · "+x.data,h:x.hist,fisico:true})});
+}
+montarIND();
 var USD=(D.dolar&&D.dolar.valor)||0;
 var BASE={cafe:{n:"Café arábica",un:"sc",area:20,prod:30,custo:32000},soja:{n:"Soja",un:"sc",area:100,prod:60,custo:7200},milho:{n:"Milho",un:"sc",area:50,prod:110,custo:6400},boi:{n:"Boi gordo",un:"@",area:200,prod:8,custo:2600}};
 var CULT={};
@@ -1057,11 +1062,14 @@ function spark(h,up){
   return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><polygon points="'+p+','+H+' '+d+' '+(W-p)+','+H+'" fill="'+c+'" opacity=".1"/><polyline points="'+d+'" fill="none" stroke="'+c+'" stroke-width="1.6" vector-effect="non-scaling-stroke"/><circle cx="'+l[0]+'" cy="'+l[1]+'" r="2.6" fill="'+c+'"/></svg>';
 }
 function cardInd(i){return '<div class="ind"><span class="nome">'+i.nome+'</span><span class="v">'+i.v+'</span>'+varHtml(i)+(i.h?spark(i.h,i.h[i.h.length-1]>=i.h[0]):"")+'<span class="f">'+i.f+'</span></div>'}
+function pintarIND(){
 $("fita").innerHTML=IND.map(function(i){return '<div class="it"><span>'+i.nome.split(" ·")[0]+'</span><span class="num">'+i.v+'</span>'+varHtml(i)+'</div>'}).join("");
 $("indInicio").innerHTML=IND.filter(function(i){return ["usd","selic","cafe","soja"].indexOf(i.id)>=0}).map(cardInd).join("");
 $("indMercado").innerHTML=IND.filter(function(i){return ["trigo","algodao","acucar"].indexOf(i.id)<0}).map(cardInd).join("");
 $("tabFis").innerHTML=IND.filter(function(i){return i.fisico}).map(function(i){return '<tr><td>'+i.nome+'</td><td class="num">'+i.v+'</td><td class="num '+(i.va>=0?"up":"dn")+'">'+(i.va==null?"":pc(i.va))+'</td></tr>'}).join("");
 $("dataFis").textContent=FIS.length?FIS[0].data:"indisponível";
+}
+pintarIND();
 
 /* ---------- Rotas ---------- */
 var views=["inicio","produtores","mercado","ferramentas","academia","carreira","planos"];
@@ -1217,6 +1225,26 @@ $("cCambioNota").textContent=D.dolar?"Fechamento de "+D.dolar.data+".":"";
 var SJ=fis("soja");$("cSc").value=(SJ&&USD)?(SJ.preco/USD).toFixed(2):"";
 var irN=$("irNews");if(irN){irN.addEventListener("click",function(){setTimeout(function(){var t=document.getElementById("titulo-newsletter");if(t)t.scrollIntoView()},60)})}
 miniSet();mSet();tCalc();aCalc();fCalc();cCalc();rota();
+
+/* ---------- Cotações físicas ao vivo (widget oficial CEPEA, ver assets/cepea-widget.js) ---------- */
+var mexeu=false;
+document.addEventListener("input",function(){mexeu=true},true);
+if(window.AgroferCepea) window.AgroferCepea.pronto(function(C){
+  var K=window.AgroferCepea.chaveData, mudou=false;
+  FIS.forEach(function(x){
+    var c=C[x.id]; if(!c||K(c.data)<=K(x.data)) return;
+    x.preco=c.preco; x.data=c.data; x.var=null; mudou=true;
+    if(x.hist&&x.hist.length&&x.hist[x.hist.length-1]!==c.preco) x.hist=x.hist.concat([c.preco]);
+    if(CULT[x.id]){CULT[x.id].preco=c.preco;CULT[x.id].data=c.data}
+  });
+  if(!mudou) return;
+  montarIND(); pintarIND();
+  if(!mexeu){
+    $("tTrava").value=REF.preco;$("tRef").value=REF.preco;$("aPreco").value=REF.preco;$("fPr").value=REF.preco;
+    var sj=fis("soja");$("cSc").value=(sj&&USD)?(sj.preco/USD).toFixed(2):"";
+    miniSet();mSet();tCalc();aCalc();fCalc();cCalc();
+  }
+});
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(curvas);
 })();
 </script>
