@@ -1147,12 +1147,21 @@ def atualizar_pagina_commodity(config: dict, dados: dict) -> None:
 
     substituicoes = {
         "EYEBROW": site.montar_eyebrow(),
-        "UPDATED": site.montar_updated(dados),
+        # Data do dado realmente exibido (pode ser o ultimo valor salvo,
+        # quando a fonte falha no dia) - antes caia na data de hoje e
+        # dizia "dado de hoje" sobre um preco antigo.
+        "UPDATED": (
+            f"Fonte: CEPEA/Esalq · dado de {fisica['data']}"
+            if fisica else site.montar_updated(dados)
+        ),
         # com_links=False: esse cartao de preco ja esta na propria pagina
         # de detalhes da commodity, entao um link "Ver detalhes" apontando
         # de volta pra "commodities/{slug}/" (relativo à raiz do site, como
         # e usado na home) resolveria errado a partir daqui e cairia num 404.
-        "PRECO_FISICO": site.montar_precos_html(fisica_filtrada, com_links=False),
+        "PRECO_FISICO": (
+            site.montar_precos_html(fisica_filtrada, com_links=False)
+            + montar_atualizador_cepea(config)
+        ),
         "COTACOES_REGIONAIS": site.montar_cotacoes_regionais_html(
             cotacoes_regionais, titulo_secao="Sul de Minas"
         ),
@@ -1193,6 +1202,36 @@ def atualizar_pagina_commodity(config: dict, dados: dict) -> None:
 
 URL_BASE_SITE = "https://agrofertrader.github.io/AgroFerTrader-site"
 PAGINAS_FIXAS_SITEMAP = ["", "glossario.html", "calendario.html", "correlacoes.html", "panorama.html"]
+
+
+# id usado em assets/cepea-widget.js para cada pagina de commodity
+ID_CEPEA_POR_SLUG = {"soja": "soja", "milho": "milho", "cafe": "cafe", "boi-gordo": "boi"}
+
+
+def montar_atualizador_cepea(config: dict) -> str:
+    """Script colocado logo depois do cartao de preco: carrega o widget
+    oficial do CEPEA no navegador do visitante (assets/cepea-widget.js) e,
+    se ele trouxer um dado mais novo que o gravado pelo robo, troca o
+    valor e a data do cartao mantendo o visual da AgroFer. Fica dentro do
+    marcador PRECO_FISICO para ser sincronizado em todas as paginas."""
+    id_cepea = ID_CEPEA_POR_SLUG.get(config["slug"])
+    if not id_cepea:
+        return ""
+    return (
+        '\n<script src="../../assets/cepea-widget.js"></script>\n'
+        "<script>(function(){\n"
+        "var card=document.currentScript&&document.currentScript.parentNode"
+        "&&document.currentScript.parentNode.querySelector('.price-card');\n"
+        "if(!card||!window.AgroferCepea)return;\n"
+        f"window.AgroferCepea.pronto(function(C){{var c=C[{id_cepea!r}];if(!c)return;\n"
+        "var upd=document.querySelector('.updated'),K=window.AgroferCepea.chaveData;\n"
+        "var atual=upd&&/(\\d{2}\\/\\d{2}\\/\\d{4})/.exec(upd.textContent);\n"
+        "if(atual&&K(c.data)<=K(atual[1]))return;\n"
+        "var v=card.querySelector('.price-value');if(v){var t='R$ '+c.preco.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});v.dataset.valorNovo=t;v.textContent=t;}\n"
+        "var va=card.querySelector('.price-var');if(va)va.style.display='none';\n"
+        "if(upd)upd.textContent='Fonte: CEPEA/Esalq · dado de '+c.data;\n"
+        "});})();</script>"
+    )
 
 
 def gerar_sitemap() -> None:

@@ -25,7 +25,7 @@
  * evento "activate"), em vez de servir arquivo velho pra sempre.
  */
 
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v5";
 const STATIC_CACHE = `agrofer-estatico-${CACHE_VERSION}`;
 const PAGES_CACHE = `agrofer-paginas-${CACHE_VERSION}`;
 const CACHES_ATUAIS = [STATIC_CACHE, PAGES_CACHE];
@@ -202,6 +202,10 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
+
+  // Widget de cotacoes do CEPEA (assets/cepea-widget.js): sempre direto da
+  // rede, nunca do cache - senao o visitante veria a cotacao de outro dia.
+  if (/(^|\.)cepea\.(org|esalq\.usp)\.br$/.test(url.hostname)) return;
 
   if (url.origin === self.location.origin && (ehPaginaDeCotacao(url.pathname) || ehDadosJson(url.pathname))) {
     event.respondWith(networkFirst(request));

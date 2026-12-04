@@ -82,6 +82,12 @@
     var inicio = null;
 
     function passo(agora) {
+      // Valor trocado no meio da animacao (ex.: cotacao nova do widget do
+      // CEPEA, que grava data-valor-novo): para de animar e mostra o novo.
+      if (elemento.dataset.valorNovo) {
+        elemento.textContent = elemento.dataset.valorNovo;
+        return;
+      }
       if (inicio === null) inicio = agora;
       var progresso = Math.min((agora - inicio) / duracao, 1);
       var facilitado = 1 - Math.pow(1 - progresso, 3);

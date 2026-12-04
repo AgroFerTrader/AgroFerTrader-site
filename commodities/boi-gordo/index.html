@@ -392,7 +392,7 @@ Sexta-feira, 04 de dezembro de 2026 · fechamento do dia anterior
         <h2 id="titulo-fisico">Cotação de hoje</h2>
       </div>
       <div class="updated"><!-- UPDATED:START -->
-Fonte: CEPEA/Esalq · dado de 04/12/2026
+Fonte: CEPEA/Esalq · dado de 19/11/2026
 <!-- UPDATED:END --></div>
     </div>
     <div class="price-grid"><!-- PRECO_FISICO:START -->
@@ -402,6 +402,18 @@ Fonte: CEPEA/Esalq · dado de 04/12/2026
   <div class="price-var up">▲ 0.03%</div>
   <div class="price-meta">por arroba</div>
 </article>
+<script src="../../assets/cepea-widget.js"></script>
+<script>(function(){
+var card=document.currentScript&&document.currentScript.parentNode&&document.currentScript.parentNode.querySelector('.price-card');
+if(!card||!window.AgroferCepea)return;
+window.AgroferCepea.pronto(function(C){var c=C['boi'];if(!c)return;
+var upd=document.querySelector('.updated'),K=window.AgroferCepea.chaveData;
+var atual=upd&&/(\d{2}\/\d{2}\/\d{4})/.exec(upd.textContent);
+if(atual&&K(c.data)<=K(atual[1]))return;
+var v=card.querySelector('.price-value');if(v){var t='R$ '+c.preco.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});v.dataset.valorNovo=t;v.textContent=t;}
+var va=card.querySelector('.price-var');if(va)va.style.display='none';
+if(upd)upd.textContent='Fonte: CEPEA/Esalq · dado de '+c.data;
+});})();</script>
 <!-- PRECO_FISICO:END -->
     </div>
     <!-- COTACOES_REGIONAIS:START -->
