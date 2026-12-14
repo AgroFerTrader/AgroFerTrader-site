@@ -1384,5 +1384,14 @@
     "boi_gordo": null,
     "cambio": null,
     "selic": 13.75
+  },
+  {
+    "data": "2026-12-14",
+    "soja": null,
+    "milho": null,
+    "cafe": null,
+    "boi_gordo": null,
+    "cambio": null,
+    "selic": null
   }
 ]
